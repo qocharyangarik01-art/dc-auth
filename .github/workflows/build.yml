@@ -1,1 +1,22 @@
+name: build-dylib
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - hook.cpp
 
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          xcrun -sdk iphoneos clang++ -arch arm64 -dynamiclib -std=c++17 -O2 \
+            -miphoneos-version-min=13.0 \
+            -install_name "@executable_path/Frameworks/hook.dylib" \
+            hook.cpp -o hook.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hook-dylib
+          path: hook.dylib
